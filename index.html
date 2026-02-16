@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lila Tennis - AI-Powered Rankings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --tennis-green: #2D5016;
+            --grass-light: #86A873;
+            --clay-orange: #D97757;
+            --court-blue: #4A7C9C;
+            --cream: #F9F6F1;
+            --charcoal: #2A2A2A;
+            --gold: #C9A961;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, var(--cream) 0%, #E8E4DC 100%);
+            color: var(--charcoal);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 3rem 0 2rem;
+            position: relative;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--tennis-green), transparent);
+            opacity: 0;
+            animation: fadeIn 1s ease-in forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--tennis-green);
+            letter-spacing: -2px;
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out 0.2s forwards;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .tagline {
+            font-size: 1.1rem;
+            color: var(--grass-light);
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: slideDown 0.8s ease-out 0.4s forwards;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 968px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            opacity: 0;
+            animation: cardAppear 0.6s ease-out forwards;
+        }
+        
+        .card:nth-child(1) { animation-delay: 0.6s; }
+        .card:nth-child(2) { animation-delay: 0.7s; }
+        .card:nth-child(3) { animation-delay: 0.8s; grid-column: 1 / -1; }
+        .card:nth-child(4) { animation-delay: 0.9s; grid-column: 1 / -1; }
+        
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--tennis-green);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--tennis-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--charcoal);
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #E0DCD4;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.3s ease;
+            background: var(--cream);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--tennis-green);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(45, 80, 22, 0.1);
+        }
+        
+        .score-inputs {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1rem;
+            align-items: end;
+        }
+        
+        .score-inputs .vs {
+            font-weight: 700;
+            color: var(--grass-light);
+            padding-bottom: 0.875rem;
+            font-size: 1.2rem;
+        }
+        
+        .btn {
+            background: var(--tennis-green);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        .btn:hover {
+            background: #1F3810;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 80, 22, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: var(--clay-orange);
+        }
+        
+        .btn-secondary:hover {
+            background: #C56745;
+        }
+        
+        .btn-icon {
+            background: var(--clay-orange);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.25rem;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-icon:hover {
+            background: #B84A2E;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(217, 119, 87, 0.3);
+        }
+        
+        .btn-icon:active {
+            transform: translateY(0);
+        }
+        
+        .rankings-container {
+            margin-top: 1rem;
+        }
+        
+        .ranking-item {
+            display: grid;
+            grid-template-columns: 60px 1fr auto auto;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, var(--cream) 0%, white 100%);
+            border-radius: 12px;
+            border-left: 4px solid var(--grass-light);
+            transition: all 0.3s ease;
+        }
+        
+        .ranking-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .ranking-item.gold {
+            border-left-color: var(--gold);
+            background: linear-gradient(135deg, #FFF9E6 0%, white 100%);
+        }
+        
+        .ranking-item.silver {
+            border-left-color: #B4B4B4;
+            background: linear-gradient(135deg, #F5F5F5 0%, white 100%);
+        }
+        
+        .ranking-item.bronze {
+            border-left-color: #CD7F32;
+            background: linear-gradient(135deg, #FFF0E6 0%, white 100%);
+        }
+        
+        .rank-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--tennis-green);
+            text-align: center;
+        }
+        
+        .gold .rank-number { color: var(--gold); }
+        .silver .rank-number { color: #B4B4B4; }
+        .bronze .rank-number { color: #CD7F32; }
+        
+        .player-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--charcoal);
+        }
+        
+        .rating-badge {
+            background: var(--tennis-green);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        
+        .gold .rating-badge { background: var(--gold); color: var(--charcoal); }
+        .silver .rating-badge { background: #B4B4B4; }
+        .bronze .rating-badge { background: #CD7F32; }
+        
+        .record {
+            font-size: 0.9rem;
+            color: var(--grass-light);
+            font-weight: 500;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--grass-light);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+        
+        .ai-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--court-blue), var(--tennis-green));
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-left: 1rem;
+        }
+        
+        .ai-badge::before {
+            content: '✨';
+            font-size: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--cream);
+            border-radius: 12px;
+        }
+        
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--tennis-green);
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--grass-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+        
+        .match-preview {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--cream) 0%, white 100%);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        .team-display {
+            text-align: center;
+        }
+        
+        .team-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--grass-light);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .team-names {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--charcoal);
+        }
+        
+        .vs-divider {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--tennis-green);
+        }
+        
+        .set-score {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--cream);
+            border-radius: 12px;
+        }
+        
+        .set-label {
+            font-weight: 700;
+            color: var(--tennis-green);
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stats-input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            background: var(--cream);
+            border-radius: 12px;
+        }
+        
+        .stat-input-section {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+        }
+        
+        .stat-section-title {
+            font-weight: 700;
+            color: var(--tennis-green);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        
+        .stat-input-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .stat-input-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--charcoal);
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        
+        .stat-input-row input {
+            width: 80px;
+            padding: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .player-stat-group {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--cream);
+        }
+        
+        .player-stat-group:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .player-stat-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--tennis-green);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        
+        .match-history-container {
+            margin-top: 1rem;
+        }
+        
+        .history-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--cream) 0%, white 100%);
+            border-radius: 12px;
+            border-left: 4px solid var(--tennis-green);
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .history-date {
+            text-align: center;
+            min-width: 80px;
+        }
+        
+        .history-date-day {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--tennis-green);
+            line-height: 1;
+        }
+        
+        .history-date-month {
+            font-size: 0.75rem;
+            color: var(--grass-light);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+        
+        .history-match-details {
+            flex: 1;
+        }
+        
+        .history-teams {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .history-team {
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+        
+        .history-team.winner {
+            color: var(--tennis-green);
+            font-weight: 700;
+        }
+        
+        .history-vs {
+            color: var(--grass-light);
+            font-size: 0.9rem;
+        }
+        
+        .history-score {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: var(--grass-light);
+            font-weight: 500;
+        }
+        
+        .history-type-badge {
+            background: var(--tennis-green);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .history-type-badge.doubles {
+            background: var(--court-blue);
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .history-btn {
+            background: var(--cream);
+            border: 2px solid var(--tennis-green);
+            color: var(--tennis-green);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .history-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(45, 80, 22, 0.2);
+        }
+        
+        .history-btn-edit:hover {
+            background: var(--court-blue);
+            border-color: var(--court-blue);
+            color: white;
+        }
+        
+        .history-btn-delete:hover {
+            background: var(--clay-orange);
+            border-color: var(--clay-orange);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1 class="logo">Lila Tennis</h1>
+            <p class="tagline">AI-Powered Rankings</p>
+        </header>
+        
+        <div class="main-grid">
+            <!-- Schedule Match Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">📅</span>
+                    Schedule Match
+                </h2>
+                <form id="scheduleForm">
+                    <div class="form-group">
+                        <label>Match Type</label>
+                        <select id="matchType" required>
+                            <option value="singles">Singles</option>
+                            <option value="doubles">Doubles</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Team 1</label>
+                        <select id="player1Schedule" required>
+                            <option value="">Select player</option>
+                        </select>
+                        <select id="player1Partner" style="margin-top: 0.5rem; display: none;">
+                            <option value="">Select partner</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Team 2</label>
+                        <select id="player2Schedule" required>
+                            <option value="">Select player</option>
+                        </select>
+                        <select id="player2Partner" style="margin-top: 0.5rem; display: none;">
+                            <option value="">Select partner</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Match Date</label>
+                        <input type="datetime-local" id="matchDate" required>
+                    </div>
+                    <button type="submit" class="btn">Schedule Match</button>
+                </form>
+            </div>
+            
+            <!-- Record Score Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">🎾</span>
+                    Record Score
+                </h2>
+                <form id="scoreForm">
+                    <div class="form-group">
+                        <label>Select Match</label>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <select id="matchSelect" required style="flex: 1;">
+                                <option value="">Choose a scheduled match</option>
+                            </select>
+                            <button type="button" id="deleteMatchBtn" class="btn-icon" title="Delete selected match" style="display: none;">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="scoreInputSection" style="display: none;">
+                        <div class="form-group">
+                            <label>Match Details</label>
+                            <div class="match-preview">
+                                <div class="team-display">
+                                    <div class="team-label">Team 1</div>
+                                    <div id="team1Display" class="team-names"></div>
+                                </div>
+                                <div class="vs-divider">VS</div>
+                                <div class="team-display">
+                                    <div class="team-label">Team 2</div>
+                                    <div id="team2Display" class="team-names"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Set Scores</label>
+                            
+                            <div class="set-score">
+                                <div class="set-label">Set 1</div>
+                                <div class="score-inputs">
+                                    <input type="number" id="set1Team1" min="0" max="7" placeholder="0" required>
+                                    <div class="vs">-</div>
+                                    <input type="number" id="set1Team2" min="0" max="7" placeholder="0" required>
+                                </div>
+                            </div>
+                            
+                            <div class="set-score">
+                                <div class="set-label">Set 2</div>
+                                <div class="score-inputs">
+                                    <input type="number" id="set2Team1" min="0" max="7" placeholder="0" required>
+                                    <div class="vs">-</div>
+                                    <input type="number" id="set2Team2" min="0" max="7" placeholder="0" required>
+                                </div>
+                            </div>
+                            
+                            <div class="set-score">
+                                <div class="set-label">Set 3 <span style="font-size: 0.75rem; opacity: 0.7;">(if needed)</span></div>
+                                <div class="score-inputs">
+                                    <input type="number" id="set3Team1" min="0" max="7" placeholder="0">
+                                    <div class="vs">-</div>
+                                    <input type="number" id="set3Team2" min="0" max="7" placeholder="0">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Match Statistics</label>
+                            <div class="stats-input-grid" id="statsInputGrid">
+                                <div class="stat-input-section">
+                                    <div class="stat-section-title" id="team1StatTitle">Team 1</div>
+                                    <div id="team1StatsInputs">
+                                        <!-- Will be populated dynamically -->
+                                    </div>
+                                </div>
+                                
+                                <div class="stat-input-section">
+                                    <div class="stat-section-title" id="team2StatTitle">Team 2</div>
+                                    <div id="team2StatsInputs">
+                                        <!-- Will be populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-secondary">Record Score</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Rankings Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">🏆</span>
+                    Rankings
+                    <span class="ai-badge">AI Powered</span>
+                </h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-number" id="totalPlayers">0</span>
+                        <span class="stat-label">Players</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="totalMatches">0</span>
+                        <span class="stat-label">Matches</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number" id="avgRating">-</span>
+                        <span class="stat-label">Avg Rating</span>
+                    </div>
+                </div>
+                
+                <div id="rankingsContainer" class="rankings-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎾</div>
+                        <p>No matches recorded yet.<br>Schedule and play matches to see AI-powered rankings!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Match History Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <span class="card-icon">📜</span>
+                    Match History
+                </h2>
+                
+                <div id="matchHistoryContainer" class="match-history-container">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎾</div>
+                        <p>No completed matches yet.<br>Record match scores to see history!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Player roster
+        const PLAYER_ROSTER = [
+            'Paul Hamby',
+            'Ben Conrad',
+            'Ryan VanCampenhout',
+            'Chip Kirby',
+            'Brett Schroeder',
+            'Nick Rolader',
+            'Paul VanCampenhout',
+            'Tom Cassell'
+        ].sort();
+
+        // Data storage
+        let matches = [];
+        let completedMatches = [];
+        let players = {};
+
+        // Initialize player dropdowns
+        function initializePlayerDropdowns() {
+            const dropdowns = [
+                'player1Schedule',
+                'player1Partner',
+                'player2Schedule',
+                'player2Partner'
+            ];
+            
+            dropdowns.forEach(id => {
+                const select = document.getElementById(id);
+                const currentValue = select.value;
+                const firstOption = select.querySelector('option:first-child');
+                
+                select.innerHTML = '';
+                select.appendChild(firstOption.cloneNode(true));
+                
+                PLAYER_ROSTER.forEach(player => {
+                    const option = document.createElement('option');
+                    option.value = player;
+                    option.textContent = player;
+                    select.appendChild(option);
+                });
+                
+                if (currentValue) {
+                    select.value = currentValue;
+                }
+            });
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('lilaTennisData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                matches = data.matches || [];
+                completedMatches = data.completedMatches || [];
+                players = data.players || {};
+                
+                // Migrate old ELO ratings to 0-100 scale and ensure stats exist
+                migrateRatingsToNewScale();
+                
+                updateMatchSelect();
+                updateRankings();
+                updateMatchHistory();
+            }
+        }
+
+        // Migrate old ELO ratings to 0-100 scale
+        function migrateRatingsToNewScale() {
+            let needsMigration = false;
+            
+            for (let player in players) {
+                if (players[player].rating > 100) {
+                    needsMigration = true;
+                    break;
+                }
+            }
+            
+            if (needsMigration) {
+                for (let player in players) {
+                    const oldRating = players[player].rating;
+                    let newRating = ((oldRating - 1500) / 300) * 50 + 50;
+                    newRating = Math.max(0, Math.min(100, newRating));
+                    players[player].rating = Math.round(newRating * 10) / 10;
+                }
+                saveData();
+            }
+            
+            // Ensure all players have stat fields
+            for (let player in players) {
+                if (!players[player].aces) players[player].aces = 0;
+                if (!players[player].nutShots) players[player].nutShots = 0;
+                if (!players[player].bagelsEaten) players[player].bagelsEaten = 0;
+                if (!players[player].bagelsServed) players[player].bagelsServed = 0;
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('lilaTennisData', JSON.stringify({
+                matches,
+                completedMatches,
+                players
+            }));
+        }
+
+        // Toggle doubles partner fields
+        document.getElementById('matchType').addEventListener('change', (e) => {
+            const isDoubles = e.target.value === 'doubles';
+            document.getElementById('player1Partner').style.display = isDoubles ? 'block' : 'none';
+            document.getElementById('player2Partner').style.display = isDoubles ? 'block' : 'none';
+            
+            if (isDoubles) {
+                document.getElementById('player1Partner').required = true;
+                document.getElementById('player2Partner').required = true;
+            } else {
+                document.getElementById('player1Partner').required = false;
+                document.getElementById('player2Partner').required = false;
+            }
+        });
+
+        // Schedule Match Form
+        document.getElementById('scheduleForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const matchType = document.getElementById('matchType').value;
+            const player1 = document.getElementById('player1Schedule').value;
+            const player2 = document.getElementById('player2Schedule').value;
+            const date = document.getElementById('matchDate').value;
+            
+            let match = {
+                id: Date.now(),
+                matchType,
+                player1,
+                player2,
+                date,
+                completed: false
+            };
+            
+            if (matchType === 'doubles') {
+                const player1Partner = document.getElementById('player1Partner').value;
+                const player2Partner = document.getElementById('player2Partner').value;
+                
+                const allPlayers = [player1, player1Partner, player2, player2Partner];
+                const uniquePlayers = new Set(allPlayers);
+                if (uniquePlayers.size !== 4) {
+                    alert('All four players must be different!');
+                    return;
+                }
+                
+                match.player1Partner = player1Partner;
+                match.player2Partner = player2Partner;
+            } else {
+                if (player1 === player2) {
+                    alert('Players must be different!');
+                    return;
+                }
+            }
+            
+            matches.push(match);
+            saveData();
+            updateMatchSelect();
+            
+            e.target.reset();
+            document.getElementById('player1Partner').style.display = 'none';
+            document.getElementById('player2Partner').style.display = 'none';
+            alert('Match scheduled successfully!');
+        });
+
+        // Update match select dropdown
+        function updateMatchSelect() {
+            const select = document.getElementById('matchSelect');
+            select.innerHTML = '<option value="">Choose a scheduled match</option>';
+            
+            matches.forEach(match => {
+                const option = document.createElement('option');
+                option.value = match.id;
+                const date = new Date(match.date).toLocaleDateString();
+                
+                if (match.matchType === 'doubles') {
+                    option.textContent = `${match.player1}/${match.player1Partner} vs ${match.player2}/${match.player2Partner} (${date}) - Doubles`;
+                } else {
+                    option.textContent = `${match.player1} vs ${match.player2} (${date}) - Singles`;
+                }
+                
+                select.appendChild(option);
+            });
+        }
+
+        // Handle match selection
+        document.getElementById('matchSelect').addEventListener('change', (e) => {
+            const matchId = e.target.value;
+            const scoreSection = document.getElementById('scoreInputSection');
+            const deleteBtn = document.getElementById('deleteMatchBtn');
+            
+            if (!matchId) {
+                scoreSection.style.display = 'none';
+                deleteBtn.style.display = 'none';
+                return;
+            }
+            
+            deleteBtn.style.display = 'flex';
+            
+            const match = matches.find(m => m.id === parseInt(matchId));
+            if (!match) return;
+            
+            scoreSection.style.display = 'block';
+            
+            const team1Display = document.getElementById('team1Display');
+            const team2Display = document.getElementById('team2Display');
+            const team1StatTitle = document.getElementById('team1StatTitle');
+            const team2StatTitle = document.getElementById('team2StatTitle');
+            const team1StatsInputs = document.getElementById('team1StatsInputs');
+            const team2StatsInputs = document.getElementById('team2StatsInputs');
+            
+            if (match.matchType === 'doubles') {
+                team1Display.textContent = `${match.player1} & ${match.player1Partner}`;
+                team2Display.textContent = `${match.player2} & ${match.player2Partner}`;
+                team1StatTitle.textContent = `${match.player1} & ${match.player1Partner}`;
+                team2StatTitle.textContent = `${match.player2} & ${match.player2Partner}`;
+                
+                team1StatsInputs.innerHTML = `
+                    <div class="player-stat-group">
+                        <div class="player-stat-name">${match.player1}</div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Aces</label>
+                            <input type="number" id="player1Aces" min="0" placeholder="0" value="0">
+                        </div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Nut Shots 🥜</label>
+                            <input type="number" id="player1NutShots" min="0" placeholder="0" value="0">
+                        </div>
+                    </div>
+                    <div class="player-stat-group">
+                        <div class="player-stat-name">${match.player1Partner}</div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Aces</label>
+                            <input type="number" id="player1PartnerAces" min="0" placeholder="0" value="0">
+                        </div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Nut Shots 🥜</label>
+                            <input type="number" id="player1PartnerNutShots" min="0" placeholder="0" value="0">
+                        </div>
+                    </div>
+                `;
+                
+                team2StatsInputs.innerHTML = `
+                    <div class="player-stat-group">
+                        <div class="player-stat-name">${match.player2}</div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Aces</label>
+                            <input type="number" id="player2Aces" min="0" placeholder="0" value="0">
+                        </div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Nut Shots 🥜</label>
+                            <input type="number" id="player2NutShots" min="0" placeholder="0" value="0">
+                        </div>
+                    </div>
+                    <div class="player-stat-group">
+                        <div class="player-stat-name">${match.player2Partner}</div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Aces</label>
+                            <input type="number" id="player2PartnerAces" min="0" placeholder="0" value="0">
+                        </div>
+                        <div class="stat-input-row">
+                            <label class="stat-label">Nut Shots 🥜</label>
+                            <input type="number" id="player2PartnerNutShots" min="0" placeholder="0" value="0">
+                        </div>
+                    </div>
+                `;
+            } else {
+                team1Display.textContent = match.player1;
+                team2Display.textContent = match.player2;
+                team1StatTitle.textContent = match.player1;
+                team2StatTitle.textContent = match.player2;
+                
+                team1StatsInputs.innerHTML = `
+                    <div class="stat-input-row">
+                        <label class="stat-label">Aces</label>
+                        <input type="number" id="player1Aces" min="0" placeholder="0" value="0">
+                    </div>
+                    <div class="stat-input-row">
+                        <label class="stat-label">Nut Shots 🥜</label>
+                        <input type="number" id="player1NutShots" min="0" placeholder="0" value="0">
+                    </div>
+                `;
+                
+                team2StatsInputs.innerHTML = `
+                    <div class="stat-input-row">
+                        <label class="stat-label">Aces</label>
+                        <input type="number" id="player2Aces" min="0" placeholder="0" value="0">
+                    </div>
+                    <div class="stat-input-row">
+                        <label class="stat-label">Nut Shots 🥜</label>
+                        <input type="number" id="player2NutShots" min="0" placeholder="0" value="0">
+                    </div>
+                `;
+            }
+            
+            ['set1Team1', 'set1Team2', 'set2Team1', 'set2Team2', 'set3Team1', 'set3Team2'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+        });
+
+        // Delete scheduled match button
+        document.getElementById('deleteMatchBtn').addEventListener('click', () => {
+            const matchId = parseInt(document.getElementById('matchSelect').value);
+            
+            if (!matchId) return;
+            
+            const match = matches.find(m => m.id === matchId);
+            if (!match) return;
+            
+            const matchDescription = match.matchType === 'doubles' 
+                ? `${match.player1}/${match.player1Partner} vs ${match.player2}/${match.player2Partner}` 
+                : `${match.player1} vs ${match.player2}`;
+            
+            if (confirm(`Are you sure you want to delete this scheduled match?\n\n${matchDescription}\n${new Date(match.date).toLocaleString()}`)) {
+                const matchIndex = matches.findIndex(m => m.id === matchId);
+                if (matchIndex !== -1) {
+                    matches.splice(matchIndex, 1);
+                    
+                    saveData();
+                    updateMatchSelect();
+                    
+                    document.getElementById('scoreInputSection').style.display = 'none';
+                    document.getElementById('deleteMatchBtn').style.display = 'none';
+                    document.getElementById('matchSelect').value = '';
+                    
+                    alert('Match deleted successfully!');
+                }
+            }
+        });
+
+        // Record Score Form
+        document.getElementById('scoreForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const matchId = parseInt(document.getElementById('matchSelect').value);
+            
+            if (!matchId) {
+                alert('Please select a match!');
+                return;
+            }
+            
+            const matchIndex = matches.findIndex(m => m.id === matchId);
+            if (matchIndex === -1) return;
+            
+            const match = matches[matchIndex];
+            
+            const set1Team1 = parseInt(document.getElementById('set1Team1').value);
+            const set1Team2 = parseInt(document.getElementById('set1Team2').value);
+            const set2Team1 = parseInt(document.getElementById('set2Team1').value);
+            const set2Team2 = parseInt(document.getElementById('set2Team2').value);
+            const set3Team1 = parseInt(document.getElementById('set3Team1').value) || 0;
+            const set3Team2 = parseInt(document.getElementById('set3Team2').value) || 0;
+            
+            let player1Aces, player1NutShots, player2Aces, player2NutShots;
+            let player1PartnerAces, player1PartnerNutShots, player2PartnerAces, player2PartnerNutShots;
+            
+            if (match.matchType === 'doubles') {
+                player1Aces = parseInt(document.getElementById('player1Aces').value) || 0;
+                player1NutShots = parseInt(document.getElementById('player1NutShots').value) || 0;
+                player1PartnerAces = parseInt(document.getElementById('player1PartnerAces').value) || 0;
+                player1PartnerNutShots = parseInt(document.getElementById('player1PartnerNutShots').value) || 0;
+                player2Aces = parseInt(document.getElementById('player2Aces').value) || 0;
+                player2NutShots = parseInt(document.getElementById('player2NutShots').value) || 0;
+                player2PartnerAces = parseInt(document.getElementById('player2PartnerAces').value) || 0;
+                player2PartnerNutShots = parseInt(document.getElementById('player2PartnerNutShots').value) || 0;
+            } else {
+                player1Aces = parseInt(document.getElementById('player1Aces').value) || 0;
+                player1NutShots = parseInt(document.getElementById('player1NutShots').value) || 0;
+                player2Aces = parseInt(document.getElementById('player2Aces').value) || 0;
+                player2NutShots = parseInt(document.getElementById('player2NutShots').value) || 0;
+            }
+            
+            if (isNaN(set1Team1) || isNaN(set1Team2) || isNaN(set2Team1) || isNaN(set2Team2)) {
+                alert('Please enter scores for sets 1 and 2!');
+                return;
+            }
+            
+            let team1SetsWon = 0;
+            let team2SetsWon = 0;
+            
+            if (set1Team1 > set1Team2) team1SetsWon++;
+            else team2SetsWon++;
+            
+            if (set2Team1 > set2Team2) team1SetsWon++;
+            else team2SetsWon++;
+            
+            if (set3Team1 > 0 || set3Team2 > 0) {
+                if (set3Team1 > set3Team2) team1SetsWon++;
+                else team2SetsWon++;
+            }
+            
+            let team1BagelsServed = 0;
+            let team2BagelsServed = 0;
+            let team1BagelsEaten = 0;
+            let team2BagelsEaten = 0;
+            
+            if (set1Team2 === 0) { team1BagelsServed++; team2BagelsEaten++; }
+            if (set1Team1 === 0) { team2BagelsServed++; team1BagelsEaten++; }
+            if (set2Team2 === 0) { team1BagelsServed++; team2BagelsEaten++; }
+            if (set2Team1 === 0) { team2BagelsServed++; team1BagelsEaten++; }
+            if (set3Team1 > 0 || set3Team2 > 0) {
+                if (set3Team2 === 0) { team1BagelsServed++; team2BagelsEaten++; }
+                if (set3Team1 === 0) { team2BagelsServed++; team1BagelsEaten++; }
+            }
+            
+            const team1Won = team1SetsWon > team2SetsWon;
+            
+            let scoreString = `${set1Team1}-${set1Team2}, ${set2Team1}-${set2Team2}`;
+            if (set3Team1 > 0 || set3Team2 > 0) {
+                scoreString += `, ${set3Team1}-${set3Team2}`;
+            }
+            
+            const completedMatch = {
+                ...match,
+                set1Team1,
+                set1Team2,
+                set2Team1,
+                set2Team2,
+                set3Team1,
+                set3Team2,
+                team1SetsWon,
+                team2SetsWon,
+                player1Aces,
+                player1NutShots,
+                player2Aces,
+                player2NutShots,
+                ...(match.matchType === 'doubles' && {
+                    player1PartnerAces,
+                    player1PartnerNutShots,
+                    player2PartnerAces,
+                    player2PartnerNutShots
+                }),
+                team1BagelsServed,
+                team2BagelsServed,
+                team1BagelsEaten,
+                team2BagelsEaten,
+                scoreString,
+                winner: team1Won ? 
+                    (match.matchType === 'doubles' ? `${match.player1}/${match.player1Partner}` : match.player1) :
+                    (match.matchType === 'doubles' ? `${match.player2}/${match.player2Partner}` : match.player2),
+                completedDate: new Date().toISOString(),
+                completed: true
+            };
+            
+            if (match.matchType === 'doubles') {
+                [match.player1, match.player1Partner, match.player2, match.player2Partner].forEach(player => {
+                    if (!players[player]) {
+                        players[player] = { 
+                            rating: 50, 
+                            wins: 0, 
+                            losses: 0, 
+                            aces: 0, 
+                            nutShots: 0, 
+                            bagelsEaten: 0, 
+                            bagelsServed: 0 
+                        };
+                    }
+                });
+                
+                if (team1Won) {
+                    players[match.player1].wins++;
+                    players[match.player1Partner].wins++;
+                    players[match.player2].losses++;
+                    players[match.player2Partner].losses++;
+                } else {
+                    players[match.player2].wins++;
+                    players[match.player2Partner].wins++;
+                    players[match.player1].losses++;
+                    players[match.player1Partner].losses++;
+                }
+                
+                players[match.player1].aces += player1Aces;
+                players[match.player1Partner].aces += player1PartnerAces;
+                players[match.player2].aces += player2Aces;
+                players[match.player2Partner].aces += player2PartnerAces;
+                
+                players[match.player1].nutShots += player1NutShots;
+                players[match.player1Partner].nutShots += player1PartnerNutShots;
+                players[match.player2].nutShots += player2NutShots;
+                players[match.player2Partner].nutShots += player2PartnerNutShots;
+                
+                players[match.player1].bagelsServed += team1BagelsServed;
+                players[match.player1Partner].bagelsServed += team1BagelsServed;
+                players[match.player2].bagelsServed += team2BagelsServed;
+                players[match.player2Partner].bagelsServed += team2BagelsServed;
+                
+                players[match.player1].bagelsEaten += team1BagelsEaten;
+                players[match.player1Partner].bagelsEaten += team1BagelsEaten;
+                players[match.player2].bagelsEaten += team2BagelsEaten;
+                players[match.player2Partner].bagelsEaten += team2BagelsEaten;
+                
+                const team1Avg = (players[match.player1].rating + players[match.player1Partner].rating) / 2;
+                const team2Avg = (players[match.player2].rating + players[match.player2Partner].rating) / 2;
+                
+                updateDoublesRatings(match.player1, match.player1Partner, match.player2, match.player2Partner, team1Won, team1Avg, team2Avg);
+                
+            } else {
+                if (!players[match.player1]) {
+                    players[match.player1] = { 
+                        rating: 50, 
+                        wins: 0, 
+                        losses: 0, 
+                        aces: 0, 
+                        nutShots: 0, 
+                        bagelsEaten: 0, 
+                        bagelsServed: 0 
+                    };
+                }
+                if (!players[match.player2]) {
+                    players[match.player2] = { 
+                        rating: 50, 
+                        wins: 0, 
+                        losses: 0, 
+                        aces: 0, 
+                        nutShots: 0, 
+                        bagelsEaten: 0, 
+                        bagelsServed: 0 
+                    };
+                }
+                
+                if (team1Won) {
+                    players[match.player1].wins++;
+                    players[match.player2].losses++;
+                } else {
+                    players[match.player2].wins++;
+                    players[match.player1].losses++;
+                }
+                
+                players[match.player1].aces += player1Aces;
+                players[match.player2].aces += player2Aces;
+                players[match.player1].nutShots += player1NutShots;
+                players[match.player2].nutShots += player2NutShots;
+                players[match.player1].bagelsServed += team1BagelsServed;
+                players[match.player2].bagelsServed += team2BagelsServed;
+                players[match.player1].bagelsEaten += team1BagelsEaten;
+                players[match.player2].bagelsEaten += team2BagelsEaten;
+                
+                updatePlayerRatings(match.player1, match.player2, team1Won);
+            }
+            
+            completedMatches.push(completedMatch);
+            matches.splice(matchIndex, 1);
+            
+            saveData();
+            updateMatchSelect();
+            updateRankings();
+            updateMatchHistory();
+            
+            e.target.reset();
+            document.getElementById('scoreInputSection').style.display = 'none';
+            alert('Score recorded! Rankings updated.');
+        });
+
+        // Rating calculation for singles (0-100 scale)
+        function updatePlayerRatings(player1, player2, player1Won) {
+            const K = 5;
+            const rating1 = players[player1].rating;
+            const rating2 = players[player2].rating;
+            
+            const ratingDiff = rating1 - rating2;
+            const expected1 = 1 / (1 + Math.pow(10, -ratingDiff / 20));
+            const actual1 = player1Won ? 1 : 0;
+            const change = K * (actual1 - expected1);
+            
+            players[player1].rating = Math.max(0, Math.min(100, rating1 + change));
+            players[player2].rating = Math.max(0, Math.min(100, rating2 - change));
+            
+            players[player1].rating = Math.round(players[player1].rating * 10) / 10;
+            players[player2].rating = Math.round(players[player2].rating * 10) / 10;
+        }
+
+        // Rating calculation for doubles (0-100 scale)
+        function updateDoublesRatings(p1, p2, p3, p4, team1Won, team1Avg, team2Avg) {
+            const K = 5;
+            const ratingDiff = team1Avg - team2Avg;
+            const expected1 = 1 / (1 + Math.pow(10, -ratingDiff / 20));
+            const actual1 = team1Won ? 1 : 0;
+            const change = K * (actual1 - expected1);
+            
+            players[p1].rating = Math.max(0, Math.min(100, players[p1].rating + change));
+            players[p2].rating = Math.max(0, Math.min(100, players[p2].rating + change));
+            players[p3].rating = Math.max(0, Math.min(100, players[p3].rating - change));
+            players[p4].rating = Math.max(0, Math.min(100, players[p4].rating - change));
+            
+            players[p1].rating = Math.round(players[p1].rating * 10) / 10;
+            players[p2].rating = Math.round(players[p2].rating * 10) / 10;
+            players[p3].rating = Math.round(players[p3].rating * 10) / 10;
+            players[p4].rating = Math.round(players[p4].rating * 10) / 10;
+        }
+
+        // Update rankings display
+        function updateRankings() {
+            const container = document.getElementById('rankingsContainer');
+            
+            if (Object.keys(players).length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎾</div>
+                        <p>No matches recorded yet.<br>Schedule and play matches to see AI-powered rankings!</p>
+                    </div>
+                `;
+                updateStats(0, 0, 0);
+                return;
+            }
+            
+            const sortedPlayers = Object.entries(players)
+                .sort((a, b) => b[1].rating - a[1].rating);
+            
+            container.innerHTML = sortedPlayers.map(([name, data], index) => {
+                const rank = index + 1;
+                let rankClass = '';
+                if (rank === 1) rankClass = 'gold';
+                else if (rank === 2) rankClass = 'silver';
+                else if (rank === 3) rankClass = 'bronze';
+                
+                return `
+                    <div class="ranking-item ${rankClass}">
+                        <div class="rank-number">${rank}</div>
+                        <div class="player-name">
+                            ${name}
+                            <div style="font-size: 0.75rem; color: var(--grass-light); margin-top: 0.25rem;">
+                                🎾 ${data.aces} aces | 🥜 ${data.nutShots} nut shots | 🥯 ${data.bagelsServed}/${data.bagelsEaten}
+                            </div>
+                        </div>
+                        <div class="rating-badge">${data.rating}</div>
+                        <div class="record">${data.wins}W - ${data.losses}L</div>
+                    </div>
+                `;
+            }).join('');
+            
+            const avgRating = Math.round(
+                (sortedPlayers.reduce((sum, [, data]) => sum + data.rating, 0) / sortedPlayers.length) * 10
+            ) / 10;
+            updateStats(sortedPlayers.length, completedMatches.length, avgRating);
+        }
+
+        // Update statistics
+        function updateStats(players, matches, avgRating) {
+            document.getElementById('totalPlayers').textContent = players;
+            document.getElementById('totalMatches').textContent = matches;
+            document.getElementById('avgRating').textContent = avgRating || '-';
+        }
+
+        // Update match history display
+        function updateMatchHistory() {
+            const container = document.getElementById('matchHistoryContainer');
+            
+            if (completedMatches.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎾</div>
+                        <p>No completed matches yet.<br>Record match scores to see history!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const sortedMatches = [...completedMatches].sort((a, b) => 
+                new Date(b.completedDate) - new Date(a.completedDate)
+            );
+            
+            let html = '';
+            sortedMatches.forEach(match => {
+                const date = new Date(match.completedDate);
+                const day = date.getDate();
+                const month = date.toLocaleDateString('en-US', { month: 'short' });
+                const year = date.getFullYear();
+                
+                const team1 = match.matchType === 'doubles' 
+                    ? `${match.player1} & ${match.player1Partner}`
+                    : match.player1;
+                const team2 = match.matchType === 'doubles' 
+                    ? `${match.player2} & ${match.player2Partner}`
+                    : match.player2;
+                
+                let team1Won;
+                if (match.team1SetsWon !== undefined && match.team2SetsWon !== undefined) {
+                    team1Won = match.team1SetsWon > match.team2SetsWon;
+                } else {
+                    const winnerTeam = match.matchType === 'doubles' 
+                        ? `${match.player1}/${match.player1Partner}`
+                        : match.player1;
+                    team1Won = match.winner === winnerTeam;
+                }
+                
+                const scoreString = match.scoreString || 'Score not recorded';
+                
+                html += `
+                    <div class="history-item">
+                        <div class="history-date">
+                            <div class="history-date-day">${day}</div>
+                            <div class="history-date-month">${month} ${year}</div>
+                        </div>
+                        <div class="history-match-details">
+                            <div class="history-teams">
+                                <span class="history-team ${team1Won ? 'winner' : ''}">${team1}</span>
+                                <span class="history-vs">vs</span>
+                                <span class="history-team ${!team1Won ? 'winner' : ''}">${team2}</span>
+                            </div>
+                            <div class="history-score">${scoreString}</div>
+                            ${match.player1Aces !== undefined ? `
+                                <div style="font-size: 0.85rem; color: var(--grass-light); margin-top: 0.5rem;">
+                                    ${match.matchType === 'doubles' ? `
+                                        Stats: ${match.player1} (🎾 ${match.player1Aces} aces, 🥜 ${match.player1NutShots} nut shots) | 
+                                        ${match.player1Partner} (🎾 ${match.player1PartnerAces} aces, 🥜 ${match.player1PartnerNutShots} nut shots) | 
+                                        ${match.player2} (🎾 ${match.player2Aces} aces, 🥜 ${match.player2NutShots} nut shots) | 
+                                        ${match.player2Partner} (🎾 ${match.player2PartnerAces} aces, 🥜 ${match.player2PartnerNutShots} nut shots)
+                                        <br>Bagels: ${team1} 🥯 ${match.team1BagelsServed}/${match.team1BagelsEaten} | ${team2} 🥯 ${match.team2BagelsServed}/${match.team2BagelsEaten}
+                                    ` : `
+                                        Stats: ${team1} (🎾 ${match.player1Aces} aces, 🥜 ${match.player1NutShots} nut shots, 🥯 ${match.team1BagelsServed}/${match.team1BagelsEaten}) | 
+                                        ${team2} (🎾 ${match.player2Aces} aces, 🥜 ${match.player2NutShots} nut shots, 🥯 ${match.team2BagelsServed}/${match.team2BagelsEaten})
+                                    `}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="history-type-badge ${match.matchType || 'singles'}">${match.matchType || 'singles'}</div>
+                        <div class="history-actions">
+                            <a href="#delete-${match.id}" class="history-btn history-btn-delete" style="text-decoration: none; display: block;">🗑️ DELETE</a>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Check URL hash on load for delete action
+        function checkDeleteHash() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#delete-')) {
+                const matchId = parseInt(hash.replace('#delete-', ''));
+                window.location.hash = ''; // Clear hash
+                
+                const matchIndex = completedMatches.findIndex(m => m.id === matchId);
+                if (matchIndex === -1) return;
+                
+                const match = completedMatches[matchIndex];
+                const team1 = match.matchType === 'doubles' 
+                    ? `${match.player1}/${match.player1Partner}`
+                    : match.player1;
+                const team2 = match.matchType === 'doubles' 
+                    ? `${match.player2}/${match.player2Partner}`
+                    : match.player2;
+                
+                if (confirm(`Delete this match?\n\n${team1} vs ${team2}\n${match.scoreString}`)) {
+                    completedMatches.splice(matchIndex, 1);
+                    saveData();
+                    location.reload(); // Reload page to show updated data
+                }
+            }
+        }
+
+        // Initialize
+        initializePlayerDropdowns();
+        loadData();
+        
+        // Check for delete hash after page loads
+        setTimeout(checkDeleteHash, 100);
+    </script>
+</body>
+</html>
